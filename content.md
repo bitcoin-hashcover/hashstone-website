@@ -161,6 +161,7 @@ infrastructure.  Get in touch.
 - [@reardencode](https://github.com/ReardenCode)
 - [@jamesob](https://github.com/jamesob)
 - [@jonatack](https://github.com/jonatack)
+- [Francis Pouliot](https://x.com/francispouliot_) (for [BULL](bullbitcoin.com))
 - [Rijndael](https://github.com/rot13maxi)
 - [@portlandhodl](https://github.com/portlandhodl)
 - [@elsirion](https://github.com/elsirion)
