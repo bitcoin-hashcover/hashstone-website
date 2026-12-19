@@ -1,6 +1,6 @@
 ---
 subtitle: A proposal to safeguard Bitcoin from an ECC break with minimal risk.
-updated: Dec 10 2026
+updated: Dec 19 2026
 ---
 
 An important step for Bitcoin is generalizing its security beyond the lifetime of a
@@ -19,6 +19,9 @@ A chief goal is to retain the existing security guarantees and
 functionality of Bitcoin in a new context where hash-based signature schemes can be
 used in an opt-in manner for **additive security**.
 
+**Note:** Hashstone is [hashcover.org](https://hashcover.org) with the addition of the
+521r curve opcode.
+
 ## Philosophy
 
 1. The right approach is the most minimal change that solves for a possible ECC failure.
@@ -31,13 +34,16 @@ used in an opt-in manner for **additive security**.
 
 ## Details
 
-Hashstone is a simple proposal that implements two changes in Bitcoin:
+Hashstone is a simple proposal that implements three changes in Bitcoin:
 
 1. Pay-to-merkle-root (`P2MR`): a way to
    efficiently hide script trees under a hash.
 2. [SHRINCS](https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md)
    signature verification: a compact hash-based signature
    scheme that is quantum-resistant.
+   - The specific opcode format and execution semantics are TBD.
+3. 521r curve verification: an additional opcode for the 521r curve, likely using
+   [`libsecp521r1`](https://github.com/rbitcoin-org/libsecp521r1).
    - The specific opcode format and execution semantics are TBD.
 
 There will be no other major changes included in the proposal.
@@ -77,14 +83,6 @@ could be abused to disable secp256k1 wholly for P2MR coins.
 The authors believe that the tripwire approaches a controversial "freeze/burn coins"
 style debate that is ultimately separable from new functionality, and best left to
 other venues.
-
-### P-521 ECC
-
-The inclusion of P-521 ECC seems unnecessary at this time, and can be done separately if needed.
-It may also not be the right ECC primitive to "upgrade" to. Thought should be
-put into [potentially generalizing](https://x.com/GrapheneOS/status/2130889592043929944)
-the Koblitz curve that we have now to a larger field size.
-
 
 ### Why not just stay on existing output types?
 
@@ -129,6 +127,8 @@ if -- the proposal is adopted more broadly.
 - [`bitcoin-hashcover/bips`](https://github.com/bitcoin/bips/compare/master...bitcoin-hashcover:bips:p2mr-checkshrincs):
   draft BIPs
 - [`rbitcoin`](https://github.com/rbitcoin-org/rbitcoin): a second implementation
+- [`libsecp521r1`](https://github.com/rbitcoin-org/libsecp521r1): likely 521r curve
+  implementation
 - [`libbitcoin-system#2242`](https://github.com/libbitcoin/libbitcoin-system/pull/2242):
   Hashstone support in Libbitcoin
 - [SHRINCS](https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md): the
