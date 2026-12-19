@@ -8,8 +8,8 @@ single crypto system. While we are not aware of any substantiated evidence for a
 break, caution and planning are still reasonable.
 
 **Hashstone** is a proposal that prepares Bitcoin for the possibility of an ECC weakness
-in the least invasive way.  It is a subset of [an earlier
-proposal](https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade) by
+in the least invasive way.  It is a subset of [the Waystone
+proposal](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) by
 other Bitcoin developers.
 
 Our view is that Bitcoin would be better served by a smaller, simpler proposal that
@@ -60,30 +60,8 @@ There will be no other major changes included in the proposal.
 
 ## What's wrong with the other proposal? {#whats-wrong}
 
-The authors believe that the first proposal to introduce SHRINCS spending
-suffers from a few shortcomings, even after [the restoration of secp256k1](https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade/3338/6).
-
-### The tripwire
-
-The "tripwire" is a complex, novel design with unclear motivations.
-
-Even if secp256k1 suffers a weakness and the tripwire is broken, it doesn't necessarily
-mean that secp is useless. On the contrary, the likely case is that even large
-amounts can still be kept under that scheme safely, as well as existing systems that
-rely on its use like MuSig2 or layer 2 constructs.
-
-The witness size for SHRINCS is very large, making it expensive to use. If the tripwire
-falls, users will be forced into that regime in many cases unnecessarily. Scripting
-ability with hash-based signatures is also limited.
-
-The tripwire's purpose is also unclear; authors indicate that it is actually just
-a motivational tool used to try to get wallet authors to build in SPHINCS
-spend paths, rather than actually be used. Yet it represents a concrete mechanism that
-could be abused to disable secp256k1 wholly for P2MR coins.
-
-The authors believe that the tripwire approaches a controversial "freeze/burn coins"
-style debate that is ultimately separable from new functionality, and best left to
-other venues.
+The authors believe that [the other proposal](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) suffers from a few
+shortcomings.
 
 ### Why not just stay on existing output types?
 
@@ -135,7 +113,7 @@ repository, and have implementations in
   Hashstone support in Libbitcoin
 - [SHRINCS](https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md): the
   signature scheme specification
-- [Original proposal](https://delvingbitcoin.org/t/design-for-a-bitcoin-cryptography-upgrade):
+- [Waystone proposal](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789):
   the Delving Bitcoin thread this work responds to
 - [hashcover.space](https://hashcover.space): block explorer for SHRINCSnet, the
   Hashstone signet
