@@ -39,9 +39,12 @@
         <meta name="twitter:image:alt" content="The Hashstone logo, an orange hash sign crossed by a wave, beside the name and tagline.">
 
         <script>
-        // Dark theme by default. The toggle on the page overrides it for the rest
-        // of the visit. Append ?theme=light or ?theme=dark to force one for previewing.
+        // Theme follows the reader's local clock: light during the day, dark at
+        // night. The toggle on the page overrides the clock for the rest of the
+        // visit. Append ?theme=light or ?theme=dark to force one for previewing.
         (function() {
+            var DAY_START = 7;   // 07:00 local
+            var DAY_END = 19;    // 19:00 local
             var KEY = 'hashstone-theme';
             var root = document.documentElement;
             var forced = new URLSearchParams(location.search).get('theme');
@@ -55,7 +58,8 @@
             }
 
             function apply() {
-                var theme = 'dark';
+                var hour = new Date().getHours();
+                var theme = hour >= DAY_START && hour < DAY_END ? 'light' : 'dark';
                 if (valid(chosen())) theme = chosen();
                 if (valid(forced)) theme = forced;
                 root.dataset.theme = theme;
@@ -112,8 +116,8 @@
         </footer>
 
 <style>
-/* The script in <head> sets data-theme, defaulting to dark. Without JavaScript
-   the page falls back to the system colour-scheme preference. */
+/* The script in <head> sets data-theme from the local time of day. Without
+   JavaScript the page falls back to the system colour-scheme preference. */
 :root {
     color-scheme: light;
     --bg: #f7f8fa;
