@@ -25,13 +25,11 @@ ECC options.
 
 ## Philosophy
 
-1. The right approach is the most minimal change that solves for a possible ECC failure.
+1. The right approach is the most minimal change that solves for a possible secp256k1 failure.
 2. secp256k1 could still be very useful even under weakened security.
 3. P2MR is a useful concept in its own right.
-4. Other cryptographic schemes can be considered over time, and shouldn't be included
-   into this "fix" without very clear rationale.
-5. Making use of a hash-based signature scheme should not require users to adopt new
-   assumptions or rules unrelated to the use of that new scheme.
+4. Making use of a hash-based signature scheme or a larger ECC system should not
+   require users to adopt new, unrelated assumptions or rules.
 
 ## Details
 
