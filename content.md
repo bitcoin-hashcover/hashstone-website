@@ -45,9 +45,7 @@ Hashstone is a simple proposal that implements three changes in Bitcoin:
    scheme that is quantum-resistant.
 3. 521r curve verification will be added to
    `CHECKSIG` et al. in segwit v2 scripts using a Schnorr-based secp521r1
-   signature scheme (66-byte public keys and 131-byte signatures), as in
-   Waystone. We plan to use e.g.
-   [`libsecp521r1`](https://github.com/rbitcoin-org/libsecp521r1).
+   signature scheme (66-byte public keys and 131-byte signatures).
 
 There will be no other major changes included in the proposal.
 
@@ -64,6 +62,39 @@ There will be no other major changes included in the proposal.
 
 The authors believe that [the other proposal](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) suffers from a few
 shortcomings.
+
+### Standalone secp256k1
+
+Hashstone allows standalone secp256k1 usage in P2MR. 
+
+Waystone on the other hand requires every P2MR key to include secp521r1, SHRINCS, or a
+hybrid of those.
+
+We believe it's important to give users full, unconstrained access to the existing
+crypto primitives (libsecp256k1) for a few reasons.
+
+The most obvious is that one highly economical mode of both (i) protecting from a libsecp
+break and (ii) making efficient chain use is to have a P2MR output with a secp-alone
+leaf and then an alternate leaf that is some combination of 521r and/or SPHINCS.
+
+Provided the user is not reusing addreses, this allows them to spend bitcoin as they do
+today -- with a highly efficient signature scheme -- while having automatic fallbacks to
+different crypto systems which are allegedly harder to attack but have larger witness
+sizes.
+
+### Familiar verification opcodes
+
+Hashstone extends signature check verification semantics in a way that is cohesive with
+existing script design and usage. In the case of 521r ECC, we simply "overload"
+`CHECKSIG` to differentiate verification behavior based on signature size. 
+
+For SHRINCS, we add a dedicated opcode. This allows us to keep the large witness
+elements necessary for SHRINCS confined to a single opcode, and makes all changes
+backwards compatible to a P2TR environment.
+
+Waystone, on the other hand, defines "blessed" combined key and signature types for
+P-521 + SHRINCS and for variants that add secp256k1. We find this to be needlessly
+[complicated and constrained](https://x.com/reardencode/status/2134317495909769548).
 
 ### Why not just stay on existing output types?
 
@@ -90,62 +121,11 @@ improvements.
 
 ### A simpler path
 
-We believe that simply giving users a new SHRINCS verification opcode in
-the familiar Bitcoin script context has a number of benefits: it simplifies this change,
-wallet implementors retain optionality, and any number of existing scripting capabilities
-can make use of P2MR.
+We believe that simply giving users an additional ECC option and a new SHRINCS
+verification opcode in the familiar Bitcoin script context has a number of benefits: it
+simplifies this change, wallet implementors retain optionality, and any number of
+existing scripting capabilities can make use of P2MR.
 
-## Differences from Waystone {#waystone}
-
-### Standalone secp256k1
-
-Hashstone allows standalone secp256k1 keys in P2MR, so users can use the new output
-type with existing assumptions before opting into stronger cryptography. Waystone
-requires every P2MR key to include secp521r1, SHRINCS, or a hybrid of those.
-TBD: confirm and expand the rationale for this choice.
-
-### Key types and opcodes
-
-Waystone selects the key type with a prefix byte on keys passed to the existing
-`CHECKSIG` family of opcodes. Hashstone adds a separate SHRINCS verification opcode
-and extends `CHECKSIG` et al. for 521r in segwit v2 scripts. TBD: state how key and
-signature encodings will align with Waystone.
-
-### Explicit hybrids
-
-Waystone defines combined key and signature types for P-521 + SHRINCS and for
-variants that add secp256k1. Hashstone treats the schemes as separate primitives
-that can be composed with script. TBD: describe how non-malleability and additive
-security are handled without consensus-defined hybrids.
-
-### 521r signature scheme and encoding
-
-Like Waystone, Hashstone uses a Schnorr-based secp521r1 scheme with 66-byte public
-keys and 131-byte signatures, and excludes ECDSA. `libsecp521r1` is the likely
-implementation. TBD: confirm any remaining encoding details.
-
-### SHRINCS sizing and resource limits
-
-Waystone cites BIP-0363, gives stateless and stateful SHRINCS signature sizes, and
-changes stack-size limits for certain opcodes. Hashstone will need corresponding
-changes for SHRINCS verification; TBD: detail stack/witness limits and whether
-stateful signatures are supported.
-
-### Leaf type and script semantics
-
-Hashstone uses BIP-360 P2MR. TBD: define the leaf type and confirm that its script
-semantics otherwise match BIP-342, apart from the SHRINCS and 521r additions.
-
-### Rationale
-
-Waystone gives rationale for several choices that Hashstone should also address:
-
-- Why secp521r1 rather than secp384r1.
-- Why not ML-DSA or other lattice-based post-quantum schemes, or SLH-DSA.
-- Why not support ECDSA.
-- Whether opt-in disabling, miner lockdown, or SCRAM should be left to separate work.
-
-TBD: provide Hashstone's position on each.
 
 ## Implementation philosophy {#implementation}
 
