@@ -81,7 +81,7 @@ crypto primitives (libsecp256k1) for a few reasons.
 The most utilitarian is that one highly economical mode of both (i) protecting from a
 libsecp break and (ii) making efficient chain use is to have a P2MR output with a
 secp-alone leaf and then an alternate leaf that is some combination of 521r and/or
-SPHINCS.
+SHRINCS.
 
 Provided the user is not reusing addreses, this allows them to spend bitcoin as they do
 today -- with a highly efficient signature scheme -- while having automatic fallbacks to
