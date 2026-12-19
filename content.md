@@ -88,6 +88,17 @@ today -- with a highly efficient signature scheme -- while having automatic fall
 different crypto systems which are allegedly harder to attack but have larger witness
 sizes.
 
+Preserving secp256k1 in the new output types also allows existing L2s and wallets to
+easily port into the new output type, while adding defensive crypto leaves.
+
+Bringing k1 along also ensures that future consensus participants can't incidentally
+retire Bitcoin's original crypto system by, for example, freezing "old, unsafe"
+output types.
+
+We believe that if users want to make use of k1, it should remain their choice to do
+so. There is no strong technical benefit or complexity argument for removing it from
+the new scripting environment.
+
 ### Familiar verification opcodes
 
 Hashstone extends signature check verification semantics in a way that is cohesive with
