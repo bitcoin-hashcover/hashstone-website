@@ -93,6 +93,58 @@ the familiar Bitcoin script context has a number of benefits: it simplifies this
 wallet implementors retain optionality, and any number of existing scripting capabilities
 can make use of P2MR.
 
+## Differences from Waystone {#waystone}
+
+### Standalone secp256k1
+
+Hashstone allows standalone secp256k1 keys in P2MR, so users can use the new output
+type with existing assumptions before opting into stronger cryptography. Waystone
+requires every P2MR key to include secp521r1, SHRINCS, or a hybrid of those.
+TBD: confirm and expand the rationale for this choice.
+
+### Key types and opcodes
+
+Waystone selects the key type with a prefix byte on keys passed to the existing
+`CHECKSIG` family of opcodes. Hashstone adds a separate SHRINCS verification opcode
+and extends `CHECKSIG` et al. for 521r in segwit v2 scripts. TBD: state how key and
+signature encodings will align with Waystone.
+
+### Explicit hybrids
+
+Waystone defines combined key and signature types for P-521 + SHRINCS and for
+variants that add secp256k1. Hashstone treats the schemes as separate primitives
+that can be composed with script. TBD: describe how non-malleability and additive
+security are handled without consensus-defined hybrids.
+
+### 521r signature scheme and encoding
+
+Waystone specifies a Schnorr-based secp521r1 scheme with 66-byte public keys and
+131-byte signatures, and excludes ECDSA. Hashstone's exact 521r signature scheme,
+sizes, and encoding are TBD; `libsecp521r1` is the likely implementation.
+
+### SHRINCS sizing and resource limits
+
+Waystone cites BIP-0363, gives stateless and stateful SHRINCS signature sizes, and
+changes stack-size limits for certain opcodes. Hashstone will need corresponding
+changes for SHRINCS verification; TBD: detail stack/witness limits and whether
+stateful signatures are supported.
+
+### Leaf type and script semantics
+
+Hashstone uses BIP-360 P2MR. TBD: define the leaf type and confirm that its script
+semantics otherwise match BIP-342, apart from the SHRINCS and 521r additions.
+
+### Rationale
+
+Waystone gives rationale for several choices that Hashstone should also address:
+
+- Why secp521r1 rather than secp384r1.
+- Why not ML-DSA or other lattice-based post-quantum schemes, or SLH-DSA.
+- Why not support ECDSA.
+- Whether opt-in disabling, miner lockdown, or SCRAM should be left to separate work.
+
+TBD: provide Hashstone's position on each.
+
 ## Implementation philosophy {#implementation}
 
 We will prepare an implementation of the proposal based upon the Bitcoin Core
