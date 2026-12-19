@@ -38,14 +38,14 @@ ECC options.
 Hashstone is a simple proposal that implements three changes in Bitcoin:
 
 1. Pay-to-merkle-root (`P2MR`): a way to
-   efficiently hide script trees under a hash.
+   efficiently hide script trees under a hash
+   ([BIP-360](https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki)).
 2. [SHRINCS](https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md)
    signature verification: a compact hash-based signature
    scheme that is quantum-resistant.
-   - The specific opcode format and execution semantics are TBD.
-3. 521r curve verification: an additional opcode for the 521r curve, likely using
-   [`libsecp521r1`](https://github.com/rbitcoin-org/libsecp521r1).
-   - The specific opcode format and execution semantics are TBD.
+3. 521r curve verification will be added to
+   `CHECKSIG` et al. in segwit v2 scripts (via e.g. 
+   [`libsecp521r1`](https://github.com/rbitcoin-org/libsecp521r1)).
 
 There will be no other major changes included in the proposal.
 
