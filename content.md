@@ -44,8 +44,10 @@ Hashstone is a simple proposal that implements three changes in Bitcoin:
    signature verification: a compact hash-based signature
    scheme that is quantum-resistant.
 3. 521r curve verification will be added to
-   `CHECKSIG` et al. in segwit v2 scripts (via e.g. 
-   [`libsecp521r1`](https://github.com/rbitcoin-org/libsecp521r1)).
+   `CHECKSIG` et al. in segwit v2 scripts using a Schnorr-based secp521r1
+   signature scheme (66-byte public keys and 131-byte signatures), as in
+   Waystone. We plan to use e.g.
+   [`libsecp521r1`](https://github.com/rbitcoin-org/libsecp521r1).
 
 There will be no other major changes included in the proposal.
 
@@ -118,9 +120,9 @@ security are handled without consensus-defined hybrids.
 
 ### 521r signature scheme and encoding
 
-Waystone specifies a Schnorr-based secp521r1 scheme with 66-byte public keys and
-131-byte signatures, and excludes ECDSA. Hashstone's exact 521r signature scheme,
-sizes, and encoding are TBD; `libsecp521r1` is the likely implementation.
+Like Waystone, Hashstone uses a Schnorr-based secp521r1 scheme with 66-byte public
+keys and 131-byte signatures, and excludes ECDSA. `libsecp521r1` is the likely
+implementation. TBD: confirm any remaining encoding details.
 
 ### SHRINCS sizing and resource limits
 
