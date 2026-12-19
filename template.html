@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<!-- {{notice}} -->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <link rel="preload" href="fonts/Roboto-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Hashstone: safeguarding Bitcoin from an ECC break</title>
+        <meta name="description" content="Hashstone is a minimal proposal to safeguard Bitcoin from an ECC break: pay-to-merkle-root (P2MR) and SHRINCS hash-based signature verification, nothing more.">
+        <meta name="keywords" content="Bitcoin, Hashstone, P2MR, pay-to-merkle-root, SHRINCS, hash-based signatures, post-quantum, ECC, secp256k1">
+        <meta name="author" content="Hashstone contributors">
+        <link rel="canonical" href="https://hashstone.org/">
+        <meta name="theme-color" id="themeColor" content="#f7f8fa">
+
+        <!-- Icons: the SVG follows the browser's light/dark setting; the rest are
+             fallbacks for browsers and home screens that need bitmaps. -->
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cstyle%3Eg%7Bcolor%3A%232b333c%7D%40media%28prefers-color-scheme%3Adark%29%7Bg%7Bcolor%3A%23f5f7f9%7D%7D%3C%2Fstyle%3E%3Cg%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2211%22%20r%3D%224.6%22%20fill%3D%22currentColor%22%2F%3E%3Cpath%20d%3D%22M12.2%2030.0L8.8%2054.0M25.2%2030.0L21.8%2054.0M5.0%2036.7h24.0M5.0%2047.3h24.0M35.0%2042.0q6.0%20-12.0%2012.0%200t12.0%200%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%224.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+        <!-- Open Graph -->
+        <meta property="og:type" content="website">
+        <meta property="og:url" content="https://hashstone.org/">
+        <meta property="og:site_name" content="Hashstone">
+        <meta property="og:locale" content="en_US">
+        <meta property="og:title" content="Hashstone: just put the opcodes in the bag">
+        <meta property="og:description" content="{{subtitle}}">
+        <meta property="og:image" content="https://hashstone.org/og.png">
+        <meta property="og:image:type" content="image/png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta property="og:image:alt" content="The Hashstone logo, a root node branching to a hash sign and a tilde, beside the name and tagline.">
+
+        <!-- Twitter / X -->
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="Hashstone: just put the opcodes in the bag">
+        <meta name="twitter:description" content="{{subtitle}}">
+        <meta name="twitter:image" content="https://hashstone.org/og.png">
+        <meta name="twitter:image:alt" content="The Hashstone logo, a root node branching to a hash sign and a tilde, beside the name and tagline.">
+
+        <script>
+        // Theme follows the reader's local clock: light during the day, dark at
+        // night. The toggle on the page overrides the clock for the rest of the
+        // visit. Append ?theme=light or ?theme=dark to force one for previewing.
+        (function() {
+            var DAY_START = 7;   // 07:00 local
+            var DAY_END = 19;    // 19:00 local
+            var KEY = 'hashstone-theme';
+            var root = document.documentElement;
+            var forced = new URLSearchParams(location.search).get('theme');
+
+            function valid(theme) {
+                return theme === 'light' || theme === 'dark';
+            }
+
+            function chosen() {
+                try { return sessionStorage.getItem(KEY); } catch (e) { return null; }
+            }
+
+            function apply() {
+                var hour = new Date().getHours();
+                var theme = hour >= DAY_START && hour < DAY_END ? 'light' : 'dark';
+                if (valid(chosen())) theme = chosen();
+                if (valid(forced)) theme = forced;
+                root.dataset.theme = theme;
+                document.getElementById('themeColor').content = theme === 'dark' ? '#2f3740' : '#f7f8fa';
+            }
+
+            apply();
+            setInterval(apply, 60 * 1000);
+
+            document.addEventListener('DOMContentLoaded', function() {
+                var toggle = document.getElementById('themeToggle');
+                toggle.hidden = false;
+                toggle.addEventListener('click', function() {
+                    var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                    forced = next;
+                    try { sessionStorage.setItem(KEY, next); } catch (e) {}
+                    apply();
+                });
+            });
+        })();
+        </script>
+    </head>
+
+    <body>
+        <div class="topline">
+            <div class="mark"></div>
+            <div class="topright">
+                <nav class="repos" aria-label="Project links">
+                    <a class="explorer" href="https://hashcover.space">explorer</a>
+                    <a href="https://github.com/bitcoin-hashcover">github</a>
+                    <a href="https://github.com/bitcoin-hashcover/bitcoin/tree/p2mr-checkshrincs">bitcoin</a>
+                    <a href="https://github.com/bitcoin/bips/compare/master...bitcoin-hashcover:bips:p2mr-checkshrincs">bips</a>
+                </nav>
+                <button id="themeToggle" class="theme-toggle" type="button" hidden aria-label="Switch between day and night theme" title="Switch day / night"></button>
+            </div>
+        </div>
+
+        <header class="masthead">
+            <svg class="logo" viewBox="8.5 6.5 47 49" width="42" height="44" role="img" aria-label="Hashstone logo: a root over a hash sign and a tilde"><path d="M32 15V25M17 34V25H47V34" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><circle cx="32" cy="11" r="3.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.0 39.5L11.9 54.5M22.1 39.5L20.0 54.5M9.5 43.7h15.0M9.5 50.3h15.0M39.5 47.0q3.8 -7.5 7.5 0t7.5 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="titles">
+                <h1>Hashstone</h1>
+                <p class="subtitle">{{subtitle}}</p>
+            </div>
+        </header>
+
+{{content}}
+
+        <footer class="colophon">
+            <div class="mark end"></div>
+            <div class="date">Last updated: {{updated}}</div>
+        </footer>
+
+<style>
+/* The script in <head> sets data-theme from the local time of day. Without
+   JavaScript the page falls back to the system colour-scheme preference. */
+:root {
+    color-scheme: light;
+    --bg: #f7f8fa;
+    --fg: #2b333c;
+    --dim: #68737f;
+    --text: #2b333c;
+    --head: #3e4852;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #2f3740;
+    --fg: #f5f7f9;
+    --dim: #9aa7b4;
+    --text: #dde3e9;
+    --head: #f0f3f6;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+        --bg: #2f3740;
+        --fg: #f5f7f9;
+        --dim: #9aa7b4;
+        --text: #dde3e9;
+        --head: #f0f3f6;
+    }
+}
+
+/* Body font: Roboto regular, bold for headings, served from static/fonts
+   (Latin subset) so every platform renders the same face. */
+@font-face {
+    font-family: "Roboto";
+    src: url("fonts/Roboto-400-latin.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Roboto";
+    src: url("fonts/Roboto-700-latin.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+body {
+    font-family: "Roboto",Helvetica,Arial,sans-serif;
+    font-size: 100%;
+    line-height: 150%;
+    margin: 3em auto;
+    background-color: var(--bg);
+    color: var(--text);
+    width: 600px;
+    padding-top: 40px;
+}
+
+span.code {
+    font-family: monospace;
+}
+
+div.date {
+    color: var(--dim);
+    font-family: monospace;
+    font-size: 80%;
+}
+
+/* Closing line: the mirrored mark on the left, the date on the right. */
+footer.colophon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6.5em;
+}
+
+footer.colophon div.mark {
+    margin: 0;
+}
+
+/* Sections: a heading the size of body text with a small dither square
+   hanging in the left margin, and extra space above. */
+section {
+    margin-top: 3.5em;
+}
+
+section h2 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--head);
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+    margin-bottom: 2em;
+}
+
+/* A 1px dotted line from the heading toward the right edge, ending in a
+   checker square like the one on the left. Both are mask layers: the dots
+   are clipped to the content box, the square sits in the right padding. */
+section h2::after {
+    content: "";
+    flex: 1;
+    height: 8px;
+    padding-right: 14px;
+    background-color: var(--dim);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%222%22%20height%3D%221%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%221%22%20height%3D%221%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%228%22%20height%3D%228%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%222%22%20height%3D%221%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%221%22%20height%3D%221%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%228%22%20height%3D%228%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    -webkit-mask-repeat: repeat-x, no-repeat;
+    mask-repeat: repeat-x, no-repeat;
+    -webkit-mask-position: 0 4px, right center;
+    mask-position: 0 4px, right center;
+    -webkit-mask-origin: content-box, border-box;
+    mask-origin: content-box, border-box;
+    -webkit-mask-clip: content-box, border-box;
+    mask-clip: content-box, border-box;
+}
+
+section h2::before {
+    content: "";
+    position: absolute;
+    left: -20px;
+    top: 0.5em;
+    width: 8px;
+    height: 8px;
+    background-color: var(--head);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%224%22%20height%3D%224%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%224%22%20height%3D%224%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+}
+
+section h2 + p {
+    margin-top: 0.6em;
+}
+
+/* Subsections: same type as section headings, in the dim grey, no mark. */
+section h3 {
+    color: var(--dim);
+    font-size: 100%;
+    font-weight: bold;
+    line-height: inherit;
+    margin: 2em 0 0;
+}
+
+section h3 + p {
+    margin-top: 0.3em;
+}
+
+/* Title block: the logo sits left of the title and subtitle, which stay tight
+   together; the block is set off from the body copy by extra space. */
+header.masthead {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    margin-bottom: 5.5em;
+}
+
+/* Logo: a root over "#" (hash-based) and "~" (curve-based), drawn as inline
+   SVG hairlines in the theme's foreground colour. */
+svg.logo {
+    display: block;
+    flex: none;
+    color: var(--fg);
+}
+
+header.masthead h1 {
+    color: var(--fg);
+    font-size: 100%;
+    line-height: inherit;
+    margin: 0;
+}
+
+p.subtitle {
+    margin: 0.15em 0 0;
+    color: var(--dim);
+}
+
+a {
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.22em;
+    color: inherit;
+}
+
+a:hover {
+    background-color: var(--fg);
+    color: var(--bg);
+    text-decoration: none;
+}
+
+/* Top-level numbered lists get a little air between items. */
+section > ol > li + li {
+    margin-top: 0.6em;
+}
+
+div.sigs ul {
+    list-style: none;
+    padding-left: 20px;
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 600px) {
+    body {
+        margin: 0.5em;
+        padding: 1em;
+        margin-top: 3em;
+        margin-bottom: 3em;
+        padding-top: 10px;
+        width: 88%;
+    }
+
+    div.sigs ul {
+        grid-template-columns: 1fr;
+        padding-left: 10px;
+    }
+
+    section h2::before {
+        left: -14px;
+    }
+}
+
+div.sigs {
+    margin-top: 40px;
+}
+
+p {
+    margin-top: 1.5em;
+}
+
+/* Dither mark: three 8px squares stepping solid, 50%, 25%. The mask is an
+   inline SVG so the mark takes the theme's foreground colour. */
+/* Top line: the opening mark on the left; the explorer link, repo links and
+   the theme toggle on the right. */
+div.topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4.9em;
+}
+
+div.topright {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+/* Small links to the block explorer, the GitHub org and its repos, beside
+   the theme toggle. */
+nav.repos {
+    display: flex;
+    gap: 16px;
+    color: var(--dim);
+    font-family: monospace;
+    font-size: 80%;
+    line-height: 1;
+}
+
+nav.repos a {
+    text-decoration: none;
+}
+
+/* The explorer is the one live service: full-strength text, set off from the
+   repo links by a dotted rule. */
+nav.repos a.explorer {
+    color: var(--fg);
+    padding-right: 16px;
+    border-right: 1px dotted var(--dim);
+}
+
+/* Hover underlines the link instead of inverting it like body links. */
+nav.repos a:hover {
+    background-color: transparent;
+    color: var(--fg);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 0.35em;
+}
+
+/* Four links, the mark and the toggle must fit a 320px screen. Placed after
+   the rules it overrides. */
+@media (max-width: 600px) {
+    div.topright {
+        gap: 14px;
+    }
+
+    nav.repos {
+        gap: 10px;
+    }
+
+    nav.repos a.explorer {
+        padding-right: 10px;
+    }
+}
+
+/* A 10px half-filled square; the padding only enlarges the click target. */
+button.theme-toggle {
+    padding: 8px;
+    margin: -8px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    color: var(--dim);
+}
+
+button.theme-toggle::before {
+    content: "";
+    display: block;
+    box-sizing: border-box;
+    width: 10px;
+    height: 10px;
+    border: 1px solid currentColor;
+    background: linear-gradient(to right, currentColor 50%, transparent 50%);
+}
+
+button.theme-toggle:hover {
+    color: var(--fg);
+}
+
+button.theme-toggle:focus-visible {
+    outline: 1px dotted var(--fg);
+}
+
+div.mark {
+    width: 24px;
+    height: 8px;
+    background-color: var(--fg);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%228%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2210%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2212%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2212%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2214%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2214%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2216%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2216%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%228%22%20shape-rendering%3D%22crispEdges%22%3E%3Crect%20x%3D%220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%220%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%224%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%226%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%228%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2210%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2210%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2212%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2212%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2214%22%20y%3D%222%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2214%22%20y%3D%226%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2216%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2216%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2220%22%20y%3D%220%22%20width%3D%222%22%20height%3D%222%22/%3E%3Crect%20x%3D%2220%22%20y%3D%224%22%20width%3D%222%22%20height%3D%222%22/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+div.mark.end { transform: scaleX(-1); }
+</style>
+
+    </body>
+</html>
