@@ -191,4 +191,5 @@ infrastructure.  Get in touch.
 - [@portlandhodl](https://github.com/portlandhodl)
 - [@elsirion](https://github.com/elsirion)
 - [avg_gary](https://github.com/EthnTuttle)
+- [@darioAnongba](https://github.com/darioAnongba)
 :::
