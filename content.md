@@ -43,7 +43,7 @@ Hashstone is a simple proposal that implements three changes in Bitcoin:
    scheme that is quantum-resistant.
 3. 521r curve verification will be added to
    `CHECKSIG` et al. in segwit v2 scripts using a Schnorr-based secp521r1
-   signature scheme (66-byte public keys and 131-byte signatures).
+   signature scheme (66-byte public keys and 132-byte signatures).
 
 There will be no other major changes included in the proposal.
 
