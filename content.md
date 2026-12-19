@@ -56,24 +56,32 @@ There will be no other major changes included in the proposal.
 - Test comprehensively
 - Wait for more information / community consensus
 
-## What's wrong with the other proposal? {#whats-wrong}
+## Differences from Waystone {#whats-wrong}
 
-The authors believe that [the other proposal](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789) suffers from a few
-shortcomings.
+[The Waystone
+proposal](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789),
+is an alternate soft-fork design that also attempts to prepare for a possible secp256k1
+weakness.
+
+There are a number of philosophical differences between the two proposals that are
+important to highlight.
 
 ### Standalone secp256k1
 
 Hashstone allows standalone secp256k1 usage in P2MR. 
 
 Waystone on the other hand requires every P2MR key to include secp521r1, SHRINCS, or a
-hybrid of those.
+hybrid of those. Its changes effectively retire secp256k1 in new output types, despite
+the fact that there are currently no known weaknesses with Bitcoin's existing ECC
+scheme.
 
 We believe it's important to give users full, unconstrained access to the existing
 crypto primitives (libsecp256k1) for a few reasons.
 
-The most obvious is that one highly economical mode of both (i) protecting from a libsecp
-break and (ii) making efficient chain use is to have a P2MR output with a secp-alone
-leaf and then an alternate leaf that is some combination of 521r and/or SPHINCS.
+The most utilitarian is that one highly economical mode of both (i) protecting from a
+libsecp break and (ii) making efficient chain use is to have a P2MR output with a
+secp-alone leaf and then an alternate leaf that is some combination of 521r and/or
+SPHINCS.
 
 Provided the user is not reusing addreses, this allows them to spend bitcoin as they do
 today -- with a highly efficient signature scheme -- while having automatic fallbacks to
