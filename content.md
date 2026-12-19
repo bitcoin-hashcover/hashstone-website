@@ -20,7 +20,8 @@ functionality of Bitcoin in a new context where hash-based signature schemes can
 used in an opt-in manner for **additive security**.
 
 **Note:** Hashstone is [hashcover.org](https://hashcover.org) with the addition of the
-521r curve opcode.
+521r curve opcode. The addition comes after significant community demand for additional
+ECC options.
 
 ## Philosophy
 
