@@ -153,6 +153,9 @@ repository, and have implementations in
 
 ## Links
 
+Code and documentation artifacts are currently in flux as they are being transitioned
+over from Hashcover.
+
 - [`bitcoin-hashcover/bitcoin`](https://github.com/bitcoin-hashcover/bitcoin/tree/p2mr-checkshrincs):
   the implementation, a branch of Bitcoin Core
 - [`bitcoin-hashcover/bips`](https://github.com/bitcoin/bips/compare/master...bitcoin-hashcover:bips:p2mr-checkshrincs):
