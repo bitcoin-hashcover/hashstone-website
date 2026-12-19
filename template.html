@@ -105,7 +105,10 @@
 
         <footer class="colophon">
             <div class="mark end"></div>
-            <div class="date">Last updated: {{updated}}</div>
+            <div class="footer-meta">
+                <div class="date">Last updated: {{updated}}</div>
+                <div class="credit">Logo provided by <a href="https://x.com/longwayup_">@longwayup_</a></div>
+            </div>
         </footer>
 
 <style>
@@ -173,10 +176,19 @@ span.code {
     font-family: monospace;
 }
 
-div.date {
+div.date,
+div.credit {
     color: var(--dim);
     font-family: monospace;
     font-size: 80%;
+}
+
+div.footer-meta {
+    text-align: right;
+}
+
+div.credit {
+    margin-top: 0.45em;
 }
 
 /* Closing line: the mirrored mark on the left, the date on the right. */
