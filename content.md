@@ -20,7 +20,7 @@ functionality of Bitcoin in a new context where hash-based signature schemes can
 used in an opt-in manner for **additive security**.
 
 **Note:** Hashstone is [hashcover.org](https://hashcover.org) with the addition of the
-521r curve opcode. The addition comes after significant community demand for additional
+521r curve. The addition comes after significant community demand for additional
 ECC options.
 
 ## Philosophy
@@ -42,7 +42,7 @@ Hashstone is a simple proposal that implements three changes in Bitcoin:
    signature verification: a compact hash-based signature
    scheme that is quantum-resistant.
 3. 521r curve verification will be added to
-   `CHECKSIG` et al. in segwit v2 scripts using a Schnorr-based secp521r1
+   `CHECKSIG` et al. in tapscript using a Schnorr-based secp521r1
    signature scheme (66-byte public keys and 132-byte signatures).
 
 There will be no other major changes included in the proposal.
@@ -81,9 +81,9 @@ crypto primitives (libsecp256k1) for a few reasons.
 The most utilitarian is that one highly economical mode of both (i) protecting from a
 libsecp break and (ii) making efficient chain use is to have a P2MR output with a
 secp-alone leaf and then an alternate leaf that is some combination of 521r and/or
-SPHINCS.
+SHRINCS.
 
-Provided the user is not reusing addreses, this allows them to spend bitcoin as they do
+Provided the user is not reusing addresses, this allows them to spend bitcoin as they do
 today -- with a highly efficient signature scheme -- while having automatic fallbacks to
 different crypto systems which are allegedly harder to attack but have larger witness
 sizes.
@@ -103,7 +103,8 @@ the new scripting environment.
 
 Hashstone extends signature check verification semantics in a way that is cohesive with
 existing script design and usage. In the case of 521r ECC, we simply "overload"
-`CHECKSIG` to differentiate verification behavior based on signature size. 
+`CHECKSIG` to differentiate verification behavior based on public key size: a
+66-byte key is a 521r key.
 
 For SHRINCS, we add a dedicated opcode. This allows us to keep the large witness
 elements necessary for SHRINCS confined to a single opcode, and makes all changes
@@ -127,10 +128,10 @@ Arks, security vaults, inheritance, and so on. ECDSA also has much weaker securi
 proofs than Schnorr.
 
 Staying on taproot while others move to the new output type splits the anonymity set in
-two, worsening privacy for everybody. It almost means being more exposed to
+two, worsening privacy for everybody. It also means being more exposed to
 steady-state ECC weaknesses, since the top-level key is not covered by a hash.
 
-Bitcoin development discussion also has also historically favored only adding new
+Bitcoin development discussion has also historically favored only adding new
 script capabilities to the latest output types. It is possible that segwit v0 and v1
 will be considered "legacy" after a proposal like this merges, which would force users
 onto highly constrained usage semantics if they want to benefit from future
@@ -183,7 +184,7 @@ infrastructure.  Get in touch.
 - [@reardencode](https://github.com/ReardenCode)
 - [@jamesob](https://github.com/jamesob)
 - [@jonatack](https://github.com/jonatack)
-- [Francis Pouliot](https://x.com/francispouliot_) (for [BULL](bullbitcoin.com))
+- [Francis Pouliot](https://x.com/francispouliot_) (for [BULL](https://bullbitcoin.com))
 - [@benthecarman](https://x.com/benthecarman)
 - [Rijndael](https://github.com/rot13maxi)
 - [@portlandhodl](https://github.com/portlandhodl)
