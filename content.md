@@ -181,6 +181,7 @@ infrastructure.  Get in touch.
 - [@jamesob](https://github.com/jamesob)
 - [@jonatack](https://github.com/jonatack)
 - [Francis Pouliot](https://x.com/francispouliot_) (for [BULL](bullbitcoin.com))
+- [@benthecarman](https://x.com/benthecarman)
 - [Rijndael](https://github.com/rot13maxi)
 - [@portlandhodl](https://github.com/portlandhodl)
 - [@elsirion](https://github.com/elsirion)
