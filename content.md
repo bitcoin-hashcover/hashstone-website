@@ -118,7 +118,10 @@ can make use of P2MR.
 ## Implementation philosophy {#implementation}
 
 We will prepare an implementation of the proposal based upon the Bitcoin Core
-repository. We're interested in remaining a minimal, rebaseable code diff until -- and
+repository, and plan for implementations in
+[`rbitcoin`](https://github.com/rbitcoin-org/rbitcoin) and
+[Libbitcoin](https://github.com/libbitcoin/libbitcoin-system) as well. We're
+interested in remaining a minimal, rebaseable code diff until -- and
 if -- the proposal is adopted more broadly.
 
 ## Links
