@@ -189,9 +189,7 @@ infrastructure.  Get in touch.
 - [Francis Pouliot](https://x.com/francispouliot_) (for [BULL](https://bullbitcoin.com))
 - [@benthecarman](https://x.com/benthecarman)
 - [@evankaloudis](https://x.com/evankaloudis)
-- [Rijndael](https://github.com/rot13maxi)
 - [@portlandhodl](https://github.com/portlandhodl)
-- [@elsirion](https://github.com/elsirion)
-- [avg_gary](https://github.com/EthnTuttle)
 - [@darioAnongba](https://github.com/darioAnongba)
+- [Hugo](https://x.com/hugomofn) (for [nunchuk_io](https://x.com/nunchuk_io))
 :::
