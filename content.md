@@ -168,6 +168,8 @@ over from Hashcover.
   Hashstone support in Libbitcoin
 - [SHRINCS](https://github.com/SHRINCS/shrincs-bip/blob/main/SHRINCS.md): the
   signature scheme specification
+- [Hashstone discussion](https://delvingbitcoin.org/t/hashstone-hashcover-p-521/3835):
+  the Delving Bitcoin thread for this proposal
 - [Waystone proposal](https://delvingbitcoin.org/t/waystone-bitcoin-cryptography-upgrade-proposal/3789):
   the Delving Bitcoin thread this work responds to
 - [hashcover.space](https://hashcover.space): block explorer for SHRINCSnet, the
