@@ -50,7 +50,7 @@ There will be no other major changes included in the proposal.
 ## Roadmap
 
 - Develop initial implementation and any accompanying BIPs
-    - BIPs: [`bitcoin-hashcover/bips`](https://github.com/bitcoin/bips/compare/master...bitcoin-hashcover:bips:p2mr-checkshrincs)
+    - BIPs: [`bitcoin-hashstone/bips`](https://github.com/bitcoin-hashstone/bips/pull/4)
     - Implementation: [`bitcoin-hashcover/bitcoin`](https://github.com/bitcoin-hashcover/bitcoin/tree/p2mr-checkshrincs),
       [`rbitcoin`](https://github.com/rbitcoin-org/rbitcoin)
 - Test comprehensively
@@ -159,7 +159,7 @@ over from Hashcover.
 
 - [`bitcoin-hashcover/bitcoin`](https://github.com/bitcoin-hashcover/bitcoin/tree/p2mr-checkshrincs):
   the implementation, a branch of Bitcoin Core
-- [`bitcoin-hashcover/bips`](https://github.com/bitcoin/bips/compare/master...bitcoin-hashcover:bips:p2mr-checkshrincs):
+- [`bitcoin-hashstone/bips`](https://github.com/bitcoin-hashstone/bips/pull/4):
   draft BIPs
 - [`rbitcoin`](https://github.com/rbitcoin-org/rbitcoin): a second implementation
 - [`libsecp521r1`](https://github.com/rbitcoin-org/libsecp521r1): likely 521r curve
