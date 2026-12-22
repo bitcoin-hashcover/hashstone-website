@@ -51,7 +51,7 @@ There will be no other major changes included in the proposal.
 
 - Develop initial implementation and any accompanying BIPs
     - BIPs: [`bitcoin-hashstone/bips`](https://github.com/bitcoin-hashstone/bips/pull/4)
-    - Implementation: [`bitcoin-hashcover/bitcoin`](https://github.com/bitcoin-hashcover/bitcoin/tree/p2mr-checkshrincs),
+    - Implementation: [`bitcoin-hashstone/bitcoin`](https://github.com/bitcoin-hashstone/bitcoin/pulls),
       [`rbitcoin`](https://github.com/rbitcoin-org/rbitcoin)
 - Test comprehensively
 - Wait for more information / community consensus
@@ -157,7 +157,7 @@ repository, and have implementations in
 Code and documentation artifacts are currently in flux as they are being transitioned
 over from Hashcover.
 
-- [`bitcoin-hashcover/bitcoin`](https://github.com/bitcoin-hashcover/bitcoin/tree/p2mr-checkshrincs):
+- [`bitcoin-hashstone/bitcoin`](https://github.com/bitcoin-hashstone/bitcoin/pulls):
   the implementation, a branch of Bitcoin Core
 - [`bitcoin-hashstone/bips`](https://github.com/bitcoin-hashstone/bips/pull/4):
   draft BIPs
